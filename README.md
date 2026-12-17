@@ -7,9 +7,9 @@
 - **CH8 組合與介面（Composition & Interface）**：Composition vs Aggregation、Object Delegation、Double Free、`ICharacterAttackable` 介面、Coupling、Diamond Problem 與扁平化、Combining Interface、Template Issue、Dependency Injection（DI）。
 - **CH1–CH6 基礎回顧**：封裝、`public`/`protected`/`private`、Initializer List、建構與解構順序、深淺拷貝、`const`/`static`、指標與參考、`friend`、Include Guard。
 
-## 主要功能
+## 主要功能（全簡答手寫筆試版）
 - 📌 **章節與重點速查表（Cheat Sheet）**
 - 🎬 **6 組互動觀念動畫（Visual Lab）**
-- ✏️ **逐題練習模式（含提示、詳解、手寫申論評分重點）**
-- ⏱️ **模擬期末筆試模式（90 / 45 / 30 分鐘計時與自動批改）**
-- 📒 **錯題本（`localStorage` 儲存、類似題特訓、匯出 Markdown 筆記）**
+- ✏️ **逐題簡答練習模式（含手寫作答區、必寫關鍵字命中檢核、評分重點與標準答案）**
+- ⏱️ **模擬全簡答期末筆試（90 / 45 / 30 分鐘計時、交卷逐題關鍵字與自評計分）**
+- 📒 **錯題本（`localStorage` 儲存、全簡答類似題特訓、匯出 Markdown 筆記）**
