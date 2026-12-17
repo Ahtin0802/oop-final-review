@@ -126,8 +126,20 @@
     <div class="modal-dialog" id="similar-modal-content"></div>
   </div>
 
+  <!-- 講義投影片全螢幕放大檢視（Lightbox） -->
+  <div class="lightbox-backdrop" id="slide-lightbox" role="dialog" aria-modal="true" aria-label="講義投影片放大檢視">
+    <img class="lightbox-img" id="lightbox-img" src="" alt="講義投影片">
+    <div class="lightbox-bar">
+      <button type="button" class="btn btn-soft btn-sm" id="lb-prev">← 上一張</button>
+      <span id="lb-caption"></span>
+      <button type="button" class="btn btn-soft btn-sm" id="lb-next">下一張 →</button>
+      <button type="button" class="btn btn-yellow btn-sm" id="lb-close">✕ 關閉</button>
+    </div>
+  </div>
+
   <script src="data.js"></script>
   <script src="questions.js"></script>
+  <script src="slides-map.js"></script>
   <script src="animations.js"></script>
   <script src="app.js"></script>
 </body>

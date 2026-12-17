@@ -198,6 +198,96 @@
     });
   }
 
+  // ---------------- 講義投影片側欄與放大燈箱 ----------------
+  const SLIDE_MAP = window.OOP_SLIDE_MAP || {};
+  let slideIdxByQ = {}; // q.id -> current slide index
+  let showPracticeSlides = true;
+  let lbSlides = [];
+  let lbIndex = 0;
+
+  function getSlidesForQ(qid) {
+    return SLIDE_MAP[qid] || [];
+  }
+
+  function openLightbox(slides, startIdx) {
+    if (!slides || slides.length === 0) return;
+    lbSlides = slides;
+    lbIndex = startIdx || 0;
+    updateLightboxUI();
+    document.getElementById("slide-lightbox").classList.add("open");
+  }
+
+  function updateLightboxUI() {
+    const cur = lbSlides[lbIndex];
+    if (!cur) return;
+    document.getElementById("lightbox-img").src = cur.file;
+    document.getElementById("lb-caption").textContent = `${cur.label}（${lbIndex + 1} / ${lbSlides.length}）`;
+    document.getElementById("lb-prev").disabled = lbIndex <= 0;
+    document.getElementById("lb-next").disabled = lbIndex >= lbSlides.length - 1;
+  }
+
+  function closeLightbox() {
+    document.getElementById("slide-lightbox").classList.remove("open");
+  }
+
+  function renderSlidePanelHtml(qid, prefix) {
+    const slides = getSlidesForQ(qid);
+    if (slides.length === 0) return "";
+    const curIdx = Math.min(slideIdxByQ[qid] || 0, slides.length - 1);
+    const cur = slides[curIdx];
+
+    return `
+      <aside class="slide-panel" aria-label="對應講義投影片">
+        <div class="slide-panel-head">
+          <span class="badge badge-warn">🖼️ 對應講義投影片</span>
+          <span style="font-size:0.84rem;font-weight:700;color:var(--ink-muted);">${cur.label}（${curIdx + 1}/${slides.length}）</span>
+        </div>
+        <div class="slide-img-wrap" id="${prefix}-slide-zoom" title="點擊放大檢視">
+          <img src="${cur.file}" alt="${cur.label}" loading="lazy">
+          <span class="slide-zoom-hint">🔍 點擊放大</span>
+        </div>
+        ${slides.length > 1 ? `
+          <div class="slide-nav-row">
+            <button type="button" class="btn btn-soft btn-sm" id="${prefix}-slide-prev" ${curIdx === 0 ? "disabled" : ""}>← 上一張</button>
+            <span style="font-size:0.82rem;color:var(--ink-muted);font-weight:700;">共 ${slides.length} 頁重點</span>
+            <button type="button" class="btn btn-soft btn-sm" id="${prefix}-slide-next" ${curIdx >= slides.length - 1 ? "disabled" : ""}>下一張 →</button>
+          </div>
+          <div class="slide-thumbs">
+            ${slides.map((s, i) => `
+              <button type="button" class="slide-thumb-btn ${i === curIdx ? "active" : ""}" data-${prefix}-thumb="${i}" title="${s.label}">
+                <img src="${s.file}" alt="${s.label}" loading="lazy">
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
+      </aside>
+    `;
+  }
+
+  function bindSlidePanelEvents(root, qid, prefix, rerenderFn) {
+    const slides = getSlidesForQ(qid);
+    if (slides.length === 0) return;
+    const curIdx = Math.min(slideIdxByQ[qid] || 0, slides.length - 1);
+
+    const zoomEl = root.querySelector(`#${prefix}-slide-zoom`);
+    if (zoomEl) zoomEl.addEventListener("click", () => openLightbox(slides, curIdx));
+
+    const prevEl = root.querySelector(`#${prefix}-slide-prev`);
+    if (prevEl) prevEl.addEventListener("click", () => {
+      if (curIdx > 0) { slideIdxByQ[qid] = curIdx - 1; rerenderFn(); }
+    });
+    const nextEl = root.querySelector(`#${prefix}-slide-next`);
+    if (nextEl) nextEl.addEventListener("click", () => {
+      if (curIdx < slides.length - 1) { slideIdxByQ[qid] = curIdx + 1; rerenderFn(); }
+    });
+    root.querySelectorAll(`[data-${prefix}-thumb]`).forEach(btn => {
+      btn.addEventListener("click", () => {
+        slideIdxByQ[qid] = Number(btn.getAttribute(`data-${prefix}-thumb`));
+        rerenderFn();
+      });
+    });
+  }
+
   // ============================================================
   // 2. 逐題簡答練習模式（Practice Mode）
   // ============================================================
@@ -252,18 +342,24 @@
     const isBookmarked = state.bookmarkedIds.includes(q.id);
     const isMastered = state.masteredIds.includes(q.id);
     const draft = state.drafts[q.id] || "";
+    const hasSlides = getSlidesForQ(q.id).length > 0;
+    const showingSlides = hasSlides && showPracticeSlides;
 
     container.innerHTML = `
-      <div class="note-card hand-border">
+      <div class="qa-split ${showingSlides ? "" : "no-slides"}">
+      <div class="note-card hand-border" style="margin-bottom:0;">
         <div class="q-meta">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <span class="badge ${chapterBadgeClass(q.chapter)}">${q.chapterName}</span>
             <span class="badge badge-type">${TYPE_LABELS[q.type]}</span>
             ${isMastered ? `<span class="badge" style="background:var(--success-soft);color:var(--success);">✓ 已掌握</span>` : ""}
           </div>
-          <button class="btn btn-sm ${isBookmarked ? "btn-yellow" : "btn-soft"}" id="btn-bookmark-q">
-            ${isBookmarked ? "⭐ 已標記不熟" : "☆ 標記不熟"}
-          </button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${hasSlides ? `<button class="btn btn-sm btn-soft" id="btn-toggle-slides">${showPracticeSlides ? "🙈 隱藏講義圖" : "🖼️ 顯示講義圖"}</button>` : ""}
+            <button class="btn btn-sm ${isBookmarked ? "btn-yellow" : "btn-soft"}" id="btn-bookmark-q">
+              ${isBookmarked ? "⭐ 已標記不熟" : "☆ 標記不熟"}
+            </button>
+          </div>
         </div>
 
         <h3 class="q-title">${q.id}. ${q.title}</h3>
@@ -318,9 +414,19 @@
           <button class="btn btn-primary" id="btn-next-q" ${practiceIdx >= practiceList.length - 1 ? "disabled" : ""}>下一題 →</button>
         </div>
       </div>
+      ${showingSlides ? renderSlidePanelHtml(q.id, "p") : ""}
+      </div>
     `;
 
     // 事件綁定
+    const toggleSlidesBtn = container.querySelector("#btn-toggle-slides");
+    if (toggleSlidesBtn) {
+      toggleSlidesBtn.addEventListener("click", () => {
+        showPracticeSlides = !showPracticeSlides;
+        renderPracticeCard();
+      });
+    }
+    if (showingSlides) bindSlidePanelEvents(container, q.id, "p", renderPracticeCard);
     const pad = container.querySelector("#p-answer-pad");
     pad.addEventListener("input", e => {
       state.drafts[q.id] = e.target.value;
@@ -592,7 +698,8 @@
 
       <div class="exam-nav-grid">${dotsHtml}</div>
 
-      <div class="note-card hand-border">
+      <div class="qa-split ${examSession.submitted && getSlidesForQ(q.id).length > 0 ? "" : "no-slides"}">
+      <div class="note-card hand-border" style="margin-bottom:0;">
         <div class="q-meta">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="badge ${chapterBadgeClass(q.chapter)}">${q.chapterName}</span>
@@ -634,9 +741,12 @@
           <button class="btn btn-primary" id="btn-exam-next" ${examSession.currentIdx >= qs.length - 1 ? "disabled" : ""}>下一題 →</button>
         </div>
       </div>
+      ${examSession.submitted ? renderSlidePanelHtml(q.id, "ex") : ""}
+      </div>
     `;
 
     updateExamTimerUI();
+    if (examSession.submitted) bindSlidePanelEvents(root, q.id, "ex", renderExamView);
 
     root.querySelectorAll("[data-exam-idx]").forEach(b => {
       b.addEventListener("click", () => {
@@ -769,6 +879,7 @@
           </details>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button class="btn btn-yellow btn-sm" data-sim-id="${q.id}">✨ 針對此題再出一題類似題</button>
+            ${getSlidesForQ(q.id).length > 0 ? `<button class="btn btn-soft btn-sm" data-slide-id="${q.id}">🖼️ 看講義投影片</button>` : ""}
             <button class="btn btn-soft btn-sm" data-jump-id="${q.id}">🔁 回到練習模式重寫</button>
             <button class="btn btn-soft btn-sm" data-rm-id="${q.id}">✓ 已弄懂，移出錯題本</button>
           </div>
@@ -780,6 +891,11 @@
       btn.addEventListener("click", () => {
         const q = ALL_Q.find(x => x.id === btn.dataset.simId);
         if (q) openSimilarModal(q);
+      });
+    });
+    listRoot.querySelectorAll("[data-slide-id]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        openLightbox(getSlidesForQ(btn.dataset.slideId), 0);
       });
     });
     listRoot.querySelectorAll("[data-jump-id]").forEach(btn => {
@@ -927,6 +1043,25 @@
 
     document.getElementById("similar-modal").addEventListener("click", e => {
       if (e.target.id === "similar-modal") closeSimilarModal();
+    });
+
+    // Lightbox 放大檢視事件
+    document.getElementById("lb-close").addEventListener("click", closeLightbox);
+    document.getElementById("lb-prev").addEventListener("click", () => {
+      if (lbIndex > 0) { lbIndex--; updateLightboxUI(); }
+    });
+    document.getElementById("lb-next").addEventListener("click", () => {
+      if (lbIndex < lbSlides.length - 1) { lbIndex++; updateLightboxUI(); }
+    });
+    document.getElementById("slide-lightbox").addEventListener("click", e => {
+      if (e.target.id === "slide-lightbox") closeLightbox();
+    });
+    document.addEventListener("keydown", e => {
+      const lb = document.getElementById("slide-lightbox");
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft" && lbIndex > 0) { lbIndex--; updateLightboxUI(); }
+      else if (e.key === "ArrowRight" && lbIndex < lbSlides.length - 1) { lbIndex++; updateLightboxUI(); }
     });
 
     renderCheatSheets();
