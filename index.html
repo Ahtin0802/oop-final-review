@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>OOP 期末考筆試複習筆記｜主攻 CH7 多型 & CH8 組合與介面</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 頂部手繪筆記本標頭與分頁 -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-title">
+          <div class="brand-icon" aria-hidden="true">📓</div>
+          <div>
+            <h1>OOP 期末考筆試複習筆記</h1>
+            <p class="brand-sub">C++ 物件導向程式設計｜CH7 多型 + CH8 組合與介面（70%）× CH1–6 基礎（30%）</p>
+          </div>
+        </div>
+        <div class="header-stats">
+          <span class="stat-pill">已掌握 <strong id="stat-mastered">0 / 40</strong></span>
+          <span class="stat-pill">錯題／不熟 <strong id="stat-mistakes">0</strong></span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主要功能分頁">
+        <button type="button" class="nav-tab active" data-tab="cheatsheet">📌 重點速查表</button>
+        <button type="button" class="nav-tab" data-tab="lab">🎬 互動觀念動畫</button>
+        <button type="button" class="nav-tab" data-tab="practice">✏️ 逐題練習模式</button>
+        <button type="button" class="nav-tab" data-tab="exam">⏱️ 模擬期末筆試</button>
+        <button type="button" class="nav-tab" data-tab="mistakes">
+          📒 錯題本
+          <span class="tab-badge" id="mistake-tab-badge" style="display:none;">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ==================== 1. 重點速查表 ==================== -->
+    <section id="view-cheatsheet" class="view-section active">
+      <div class="filter-bar">
+        <div>
+          <h2 style="margin:0;font-size:1.2rem;">📌 章節與核心考點速查表（Cheat Sheet）</h2>
+          <p style="margin:2px 0 0;font-size:0.88rem;color:var(--ink-muted);">點擊任一章節卡片即可展開／折疊，考前 10 分鐘快速掃描必考表格與陷阱！</p>
+        </div>
+        <div class="filter-group">
+          <button type="button" class="btn btn-soft btn-sm" id="btn-expand-all-cs">全部展開</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btn-collapse-all-cs">全部折疊</button>
+        </div>
+      </div>
+      <div id="cheatsheet-list"></div>
+    </section>
+
+    <!-- ==================== 2. 互動觀念動畫 ==================== -->
+    <section id="view-lab" class="view-section">
+      <div style="margin-bottom:14px;">
+        <h2 style="margin:0;font-size:1.2rem;">🎬 互動觀念動畫實驗室（Visual Lab）</h2>
+        <p style="margin:2px 0 0;font-size:0.88rem;color:var(--ink-muted);">透過互動操作親眼看見 vtable 動態繫結、解構鏈、Object Slicing、Double Free、鑽石扁平化與依賴注入，加深長期記憶！</p>
+      </div>
+      <div class="lab-selector" id="lab-selector"></div>
+      <div class="anim-stage" id="lab-stage"></div>
+    </section>
+
+    <!-- ==================== 3. 逐題練習模式 ==================== -->
+    <section id="view-practice" class="view-section">
+      <div class="note-card" style="padding:14px 16px;">
+        <div class="filter-bar" style="margin-bottom:8px;">
+          <div class="filter-group">
+            <span style="font-weight:700;font-size:0.86rem;">章節：</span>
+            <button type="button" class="chip active" data-filter-ch="ALL">全部 (40)</button>
+            <button type="button" class="chip" data-filter-ch="CH7">CH7 多型 (14)</button>
+            <button type="button" class="chip" data-filter-ch="CH8">CH8 組合與介面 (14)</button>
+            <button type="button" class="chip" data-filter-ch="BASE">CH1–6 基礎 (12)</button>
+          </div>
+          <span id="practice-counter" style="font-size:0.88rem;font-weight:700;color:var(--ink-muted);"></span>
+        </div>
+        <div class="filter-group">
+          <span style="font-weight:700;font-size:0.86rem;">題型：</span>
+          <button type="button" class="chip active" data-filter-type="ALL">全部題型</button>
+          <button type="button" class="chip" data-filter-type="mcq">單選觀念</button>
+          <button type="button" class="chip" data-filter-type="multi">多選觀念</button>
+          <button type="button" class="chip" data-filter-type="trace">程式碼追蹤</button>
+          <button type="button" class="chip" data-filter-type="debug">除錯與改錯</button>
+          <button type="button" class="chip" data-filter-type="essay">手寫／申論</button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="practice-progress-fill" style="width:0%;"></div>
+      </div>
+
+      <div id="practice-card-container"></div>
+    </section>
+
+    <!-- ==================== 4. 模擬期末筆試 ==================== -->
+    <section id="view-exam" class="view-section">
+      <div id="exam-container"></div>
+    </section>
+
+    <!-- ==================== 5. 錯題本與弱點篩選 ==================== -->
+    <section id="view-mistakes" class="view-section">
+      <div class="note-card" id="mistakes-summary" style="padding:14px 16px;"></div>
+
+      <div class="filter-bar">
+        <div class="filter-group">
+          <span style="font-weight:700;font-size:0.86rem;">篩選：</span>
+          <button type="button" class="chip active" data-mistake-filter="ALL">全部錯題與不熟</button>
+          <button type="button" class="chip" data-mistake-filter="WRONG">僅曾答錯</button>
+          <button type="button" class="chip" data-mistake-filter="BOOKMARK">僅標記不熟</button>
+          <button type="button" class="chip" data-mistake-filter="CH7">CH7 多型</button>
+          <button type="button" class="chip" data-mistake-filter="CH8">CH8 組合與介面</button>
+          <button type="button" class="chip" data-mistake-filter="BASE">CH1–6 基礎</button>
+        </div>
+      </div>
+
+      <div id="mistakes-list"></div>
+    </section>
+
+  </main>
+
+  <!-- 類似題特訓彈跳視窗 -->
+  <div class="modal-backdrop" id="similar-modal" role="dialog" aria-modal="true" aria-label="類似題特訓">
+    <div class="modal-dialog" id="similar-modal-content"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="animations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
